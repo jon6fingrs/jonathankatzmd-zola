@@ -1454,7 +1454,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .jk-glossary__letters a:hover { border-color: var(--jk-accent); }
 .jk-page--article .jk-page__body h2[id] { scroll-margin-top: 1rem; }
 
-/* The printable artificial tears list (templates/tears-list.html). It borrows
+/* The printable artificial tear recommendations (templates/tear-recommendations.html). It borrows
    the handout sheet (.jk-handout__*); printed, it is large print: black,
    12pt or more, one picks block per kind of tear. */
 .jk-page--article .jk-page__body .jk-tears__print { margin: 1rem 0 0; }

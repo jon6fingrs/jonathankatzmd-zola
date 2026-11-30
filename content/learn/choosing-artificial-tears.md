@@ -15,7 +15,7 @@ scripts = ["js/tearpicker-rules.js", "js/tearpicker.js"]
 
 The artificial tears shelf at a pharmacy is long and confusing. The differences that matter are few: whether the drop has a preservative, how thick it is, and when you use it. Answer the questions below to see what to look for.
 
-<div id="jk-tears" class="jk-tears" data-products="../../data/artificial-tears.json" data-photos="../../images/drops/" data-print="../../tears-list/">
+<div id="jk-tears" class="jk-tears" data-products="../../data/artificial-tears.json" data-photos="../../images/drops/" data-print="../../tear-recommendations/">
   <p class="jk-vis__noscript">The picker needs JavaScript. The guide below covers the same choices.</p>
 </div>
 

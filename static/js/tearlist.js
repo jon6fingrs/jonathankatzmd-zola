@@ -1,4 +1,4 @@
-/* The printable artificial tears shopping list (templates/tears-list.html).
+/* The printable artificial tear recommendations (templates/tear-recommendations.html).
  * The answers come from the picker (static/js/tearpicker.js) in the part of
  * the address after the "#", which the browser does not send anywhere; the
  * advice and products come from the same rules and product list
@@ -18,7 +18,7 @@
   var answers = R.fromHash(window.location.hash);
   var res = R.pick(answers);
   // the QR code (drawn by handout.js, which loads after this) reopens this
-  // same list, answers included, on the patient's phone
+  // same page, answers included, on the patient's phone
   var qr = sheet.querySelector('[data-qr]');
   if (qr) qr.setAttribute('data-qr', window.location.href);
 

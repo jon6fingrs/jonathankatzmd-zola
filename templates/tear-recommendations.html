@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{#- The printable shopping list from the artificial tears picker
+{#- The printable recommendations from the artificial tears picker
     (learn/choosing-artificial-tears). The picker links here with the answers
     after the "#"; static/js/tearlist.js turns them into the sheet, using the
     same rules and product list as the picker. Printed, only the sheet
@@ -12,21 +12,21 @@
     <div class="jk-page__body">
       <div class="jk-handout__bar">
         <a href="{{ art.permalink }}">&larr; Back to the questions</a>
-        <button type="button" class="btn btn-primary" data-print>Print this list</button>
+        <button type="button" class="btn btn-primary" data-print>Print</button>
       </div>
       <article class="jk-handout__sheet" id="jk-tearlist" data-products="{{ get_url(path='data/artificial-tears.json') }}" data-article="{{ art.permalink }}">
         <header class="jk-handout__head">
           <div class="jk-handout__titles">
             <p class="jk-handout__kicker">Patient information</p>
-            <h1 class="jk-handout__title">Artificial tears to buy</h1>
+            <h1 class="jk-handout__title">Your artificial tear recommendations</h1>
             <p class="jk-handout__lede">Prepared <span id="jk-tearlist-date"></span></p>
           </div>
           <div class="jk-handout__qr">
             <div class="jk-handout__code" data-qr="{{ art.permalink }}"></div>
-            <span>Scan to open this list on your phone</span>
+            <span>Scan to see this on your phone</span>
           </div>
         </header>
-        <div id="jk-tearlist-out"><p class="jk-vis__noscript">This list needs JavaScript. Go back to the questions on the <a href="{{ art.permalink }}">Choosing Artificial Tears</a> page.</p></div>
+        <div id="jk-tearlist-out"><p class="jk-vis__noscript">These recommendations need JavaScript. Go back to the questions on the <a href="{{ art.permalink }}">Choosing Artificial Tears</a> page.</p></div>
         <footer class="jk-handout__foot">
           <span>General information, not medical advice; your own doctor's instructions come first. Store brands with the same description work the same way.</span>
           <span>jonathankatzmd.com</span>
@@ -42,6 +42,6 @@
 <script src="{{ get_url(path='vendor/qrcode.js', cachebust=true) }}"></script>
 <script src="{{ get_url(path='js/tearpicker-rules.js', cachebust=true) }}"></script>
 <script src="{{ get_url(path='js/tearlist.js', cachebust=true) }}"></script>
-{#- after tearlist.js, which points the QR code at this list with its answers #}
+{#- after tearlist.js, which points the QR code at this page with its answers #}
 <script src="{{ get_url(path='js/handout.js', cachebust=true) }}"></script>
 {% endblock javascripts %}
