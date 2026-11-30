@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{#- The printable shopping list from the artificial tears picker
+    (learn/choosing-artificial-tears). The picker links here with the answers
+    after the "#"; static/js/tearlist.js turns them into the sheet, using the
+    same rules and product list as the picker. Printed, only the sheet
+    appears. noindex: with no answers there is nothing here to find. -#}
+{% block content %}
+{%- set art = get_page(path=page.extra.article) %}
+<section class="jk-page jk-handout jk-tearlist">
+  <div class="container">
+    <div class="jk-page__body">
+      <div class="jk-handout__bar">
+        <a href="{{ art.permalink }}">&larr; Back to the questions</a>
+        <button type="button" class="btn btn-primary" data-print>Print this list</button>
+      </div>
+      <article class="jk-handout__sheet" id="jk-tearlist" data-products="{{ get_url(path='data/artificial-tears.json') }}" data-article="{{ art.permalink }}">
+        <header class="jk-handout__head">
+          <div class="jk-handout__titles">
+            <p class="jk-handout__kicker">Patient information</p>
+            <h1 class="jk-handout__title">Artificial tears to buy</h1>
+            <p class="jk-handout__lede">Prepared <span id="jk-tearlist-date"></span></p>
+          </div>
+          <div class="jk-handout__qr">
+            <div class="jk-handout__code" data-qr="{{ art.permalink }}"></div>
+            <span>Scan to answer the questions again</span>
+          </div>
+        </header>
+        <div id="jk-tearlist-out"><p class="jk-vis__noscript">This list needs JavaScript. Go back to the questions on the <a href="{{ art.permalink }}">Choosing Artificial Tears</a> page.</p></div>
+        <footer class="jk-handout__foot">
+          <span>General information, not medical advice. Your own doctor's instructions come first and may differ. Store brands with the same description work the same way.</span>
+          <span>jonathankatzmd.com</span>
+        </footer>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock content %}
+
+{% block javascripts %}
+{{ super() }}
+<script src="{{ get_url(path='vendor/qrcode.js', cachebust=true) }}"></script>
+<script src="{{ get_url(path='js/handout.js', cachebust=true) }}"></script>
+<script src="{{ get_url(path='js/tearpicker-rules.js', cachebust=true) }}"></script>
+<script src="{{ get_url(path='js/tearlist.js', cachebust=true) }}"></script>
+{% endblock javascripts %}

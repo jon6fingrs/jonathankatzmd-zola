@@ -86,5 +86,26 @@
     return out;
   }
 
-  return { pick: pick, products: products, KINDS: KINDS };
+  // The answers as the part of a page address after the "#" (which the
+  // browser keeps to itself), so the printable list can be opened from the
+  // picker and shared without sending anything: "often=high&contacts=1".
+  // Only answers that differ from the defaults are written.
+  function toHash(a) {
+    a = a || {};
+    var bits = [];
+    if (a.often === 'high') bits.push('often=high');
+    ['contacts', 'sensitive', 'lasting', 'night', 'oil'].forEach(function (k) { if (a[k]) bits.push(k + '=1'); });
+    return bits.join('&');
+  }
+  function fromHash(s) {
+    var a = { often: 'low', contacts: false, sensitive: false, lasting: false, night: false, oil: false };
+    String(s || '').replace(/^#/, '').split('&').forEach(function (kv) {
+      var p = kv.split('=');
+      if (p[0] === 'often') a.often = p[1] === 'high' ? 'high' : 'low';
+      else if (Object.prototype.hasOwnProperty.call(a, p[0])) a[p[0]] = p[1] === '1';
+    });
+    return a;
+  }
+
+  return { pick: pick, products: products, toHash: toHash, fromHash: fromHash, KINDS: KINDS };
 });

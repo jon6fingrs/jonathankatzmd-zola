@@ -12,6 +12,8 @@
   if (!root || !R) return;
   var DATA = new URL(root.getAttribute('data-products') || './', window.location.href).href;
   var PHOTOS = new URL(root.getAttribute('data-photos') || './', window.location.href).href;
+  // the printable list (content/tears-list.md) takes the answers after the "#"
+  var PRINT = root.getAttribute('data-print');
 
   var QUESTIONS = [
     { key: 'often', label: 'How often do you need tears?', values: [['low', 'Up to 4 times a day'], ['high', 'More than 4 times a day']] },
@@ -65,6 +67,7 @@
       o += '</div>';
     });
     o += '</div><ul class="jk-tears__notes">' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+    if (PRINT) o += '<p class="jk-tears__print"><a class="btn btn-primary" href="' + esc(PRINT + '#' + R.toHash(answers)) + '" target="_blank" rel="noopener">Print this as a shopping list</a></p>';
     out.innerHTML = o;
   }
   root.addEventListener('click', function (e) {
