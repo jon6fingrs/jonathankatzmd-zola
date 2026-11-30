@@ -1453,3 +1453,84 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .jk-glossary__letters a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--jk-line); border-radius: 8px; background: #fff; text-decoration: none; font-weight: 600; }
 .jk-glossary__letters a:hover { border-color: var(--jk-accent); }
 .jk-page--article .jk-page__body h2[id] { scroll-margin-top: 1rem; }
+
+/* The printable artificial tear recommendations (templates/tear-recommendations.html). It borrows
+   the handout sheet (.jk-handout__*); printed, it is large print: black,
+   12pt or more, one picks block per kind of tear. */
+.jk-page--article .jk-page__body .jk-tears__print { margin: 1rem 0 0; }
+.jk-tearlist__pick { border-left: 4px solid var(--jk-accent); padding: .1rem 0 .1rem .9rem; margin: 0 0 1.1rem; break-inside: avoid; }
+.jk-tearlist__pick h2, .jk-tearlist__notes h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 .3rem; }
+.jk-tearlist__when { margin: 0; font-size: .85rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--jk-muted); }
+.jk-tearlist__pick p, .jk-tearlist__notes li { margin: 0 0 .4rem; line-height: 1.4; }
+.jk-tearlist__look { font-weight: 600; }
+.jk-tearlist__pick .jk-tearlist__eg { margin: .6rem 0 .2rem; font-weight: 700; }
+.jk-tearlist__prods { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.jk-tearlist__prods li { display: flex; align-items: center; gap: .6rem; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.jk-tearlist__prods img { height: 64px; width: 64px; object-fit: contain; flex: none; background: #fff; margin: 0; }
+.jk-tearlist__ph { display: block; flex: none; width: 64px; height: 64px; }
+.jk-tearlist__notes ul { margin: 0; padding-left: 1.2rem; }
+@media (min-width: 640px) { .jk-tearlist__prods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print {
+  /* a named page, so the narrow margins apply to this sheet only */
+  @page jk-tears { size: letter; margin: .3in; }
+  .jk-tearlist { page: jk-tears; }
+  .jk-tearlist, .jk-tearlist .jk-handout__head { color: #000; border-color: #000; }
+  .jk-tearlist__pick { border-left: 2pt solid #000; }
+  .jk-tearlist .jk-handout__title { font-size: 24pt; }
+  .jk-tearlist .jk-handout__kicker, .jk-tearlist .jk-handout__lede, .jk-tearlist__when, .jk-tearlist .jk-handout__qr { color: #000; }
+  .jk-tearlist .jk-handout__lede { font-size: 12pt; }
+  .jk-tearlist .jk-handout__qr { font-size: 8pt; width: .95in; }
+  .jk-tearlist .jk-handout__code svg { width: .7in; height: .7in; margin: 0 auto .03in; }
+  .jk-tearlist__pick { margin-bottom: .1in; }
+  .jk-tearlist .jk-handout__kicker { display: none; }
+  .jk-tearlist .jk-handout__head { margin-bottom: .1in; }
+  .jk-tearlist__pick h2, .jk-tearlist__notes h2 { font-size: 15pt; margin-bottom: .03in; }
+  .jk-tearlist__pick p, .jk-tearlist__notes li { font-size: 12pt; line-height: 1.3; margin-bottom: .04in; }
+  .jk-tearlist__when { font-size: 10pt; }
+  .jk-tearlist__pick .jk-tearlist__eg { display: none; }
+  .jk-tearlist__prods { margin-top: .04in; }
+  /* a grid, not CSS columns: Safari on iPhone ignores columns when printing */
+  .jk-tearlist__notes ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .35in; align-items: start; }
+  /* each block moves to the next page whole: a heading left alone at the
+     foot of a page is what browsers do with break-after: avoid */
+  .jk-tearlist__notes { break-inside: avoid; }
+  /* three examples in one row: room for three kinds on one page */
+  .jk-tearlist__prods { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .04in .15in; }
+  .jk-tearlist__prods li:nth-child(n+4) { display: none; }
+  .jk-tearlist__prods li { gap: .08in; }
+  .jk-tearlist__prods li { font-size: 12pt; break-inside: avoid; }
+  .jk-tearlist__prods img, .jk-tearlist__ph { height: .5in; width: .5in; }
+  .jk-tearlist .jk-handout__foot { font-size: 8pt; color: #000; flex-wrap: nowrap; margin-top: .06in; }
+  .jk-tearlist .jk-handout__foot span:last-child { flex: none; }
+}
+/* The layout follows how much is on the sheet (data-size, set by
+   tearlist.js). "compact" (above) fits three kinds on one page in Chrome and
+   Firefox. "roomy" (one or two kinds, few notes) keeps its three examples in
+   a row but gets wider margins, bigger photos and more space between
+   sections; "one" (one kind, few notes) gets six examples in larger type. The space is fixed gaps, not the
+   sheet stretched to the page: iPhone browsers ignore @page margins and scale
+   the printout up about 17%, so a page-height sheet came out as two pages
+   there, and WebKit does not keep flex items whole across a page break.
+   An iPhone lays the sheet out about 6.8in wide and fits about 9.1in of it on
+   a page; roomy and one stay under 8.85in at that width (all 64 answer
+   combinations checked), so they print on one page there too. compact may
+   spill there, a whole section at a time. */
+@media print {
+  @page jk-tears-roomy { size: letter; margin: .5in; }
+  .jk-tearlist[data-size="roomy"], .jk-tearlist[data-size="one"] { page: jk-tears-roomy; }
+  .jk-tearlist__pick, .jk-tearlist__notes, .jk-tearlist__end { page-break-inside: avoid; break-inside: avoid; }
+  .jk-tearlist[data-size="roomy"] .jk-handout__head, .jk-tearlist[data-size="one"] .jk-handout__head { margin-bottom: .2in; }
+  .jk-tearlist[data-size="roomy"] .jk-tearlist__pick { margin-bottom: .14in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__pick { margin-bottom: .2in; }
+  .jk-tearlist[data-size="roomy"] .jk-handout__foot, .jk-tearlist[data-size="one"] .jk-handout__foot { margin-top: .2in; }
+  .jk-tearlist[data-size="roomy"] .jk-tearlist__prods { margin-top: .08in; }
+  .jk-tearlist[data-size="roomy"] .jk-tearlist__prods img, .jk-tearlist[data-size="roomy"] .jk-tearlist__ph { height: .55in; width: .55in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__prods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1in .3in; margin-top: .08in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__prods li { display: flex; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__prods img, .jk-tearlist[data-size="one"] .jk-tearlist__ph { height: .7in; width: .7in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__pick h2, .jk-tearlist[data-size="one"] .jk-tearlist__notes h2 { font-size: 17pt; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__pick p, .jk-tearlist[data-size="one"] .jk-tearlist__notes li, .jk-tearlist[data-size="one"] .jk-tearlist__prods li { font-size: 13pt; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__when { font-size: 11pt; }
+}
+}
+}

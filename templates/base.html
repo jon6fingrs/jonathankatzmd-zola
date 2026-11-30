@@ -71,7 +71,7 @@
       JK_PREVIEW at build time: keep them out of search results, out of the
       analytics, and visibly labelled. Production builds never set it. #}
   {%- set jk_preview = get_env(name="JK_PREVIEW", default="") %}
-  {%- if config.extra.noindex or jk_preview %}
+  {%- if config.extra.noindex or jk_preview or (page is defined and page.extra.noindex) %}
   <meta name="robots" content="noindex, nofollow">
   {%- endif %}
   {% block head_extra %}{% endblock head_extra %}

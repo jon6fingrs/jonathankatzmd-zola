@@ -35,6 +35,28 @@ tablets and capsules from other makers look different, which the chart notes.
 | genteal-tears-night-time.jpg | GenTeal Tears Night-Time, Alcon (9d5998a7-4f59-4293-87da-8419650a524d) | carton front panel (cropped) |
 | soothe-night-time.jpg | Soothe Nighttime, Bausch & Lomb (638d3c3f-9960-43da-956e-0e28c77f533e) | carton front panel (cropped) |
 | retaine-pm.jpg | Retaine PM, OcuSoft (ac75e5c9-94ae-698d-40da-dffe4458a098) | carton front panel (cropped) |
+| systane-original.jpg | Systane Original, Alcon (15bc06ec-f3dc-3180-ca1a-106769a770ea) | carton front panel (cropped) |
+| refresh-relieva.jpg | Refresh Relieva, Allergan (6b984fa2-4187-45ef-b7d3-15e720abc667) | carton front panel (cropped) |
+| systane-ultra-pf.jpg | Systane Ultra PF, Alcon (751fb85f-6683-4b0a-a650-324d4a74c5de) | carton front panel (cropped) |
+| refresh-relieva-pf.jpg | Refresh Relieva PF, Allergan (3481f9b3-5a90-40d3-80f8-81f51cc864be) | carton front panel (cropped) |
+| refresh-tears-pf.jpg | Refresh Tears PF, Allergan (9e1cba7b-84ed-47f3-b19a-121992834350) | carton front panel (cropped) |
+| refresh-optive-vials.jpg | Refresh Optive, Allergan (37e99aa8-02d6-4efb-a862-90bc7fcd5ca5) | carton front panel (cropped) |
+| genteal-tears-moderate-pf.jpg | GenTeal Tears Moderate PF, Alcon (37686e54-e64d-47c8-b082-b944a23cf6f1) | carton front panel (cropped) |
+| retaine-ultra-pf.jpg | Retaine Ultra PF, OcuSoft (a5aaaf06-772d-44d3-8601-f978ddc48ad7) | carton front panel (cropped) |
+| retaine-cmc.jpg | Retaine CMC, OcuSoft (a3698c71-0c80-4246-be52-5e7d96f6c540) | carton front panel (cropped) |
+| soothe-pf.jpg | Soothe Preservative Free, Bausch & Lomb (fef002ea-c4bd-4486-a42e-1bbd9d73d28d) | carton front panel (cropped) |
+| systane-complete-pf.jpg | Systane Complete PF, Alcon (99b63d62-1cf0-4f28-8760-773917c2538a) | carton front panel (cropped) |
+| systane-pro-pf.jpg | Systane Pro PF, Alcon (23b3515f-fbe5-4398-b2df-8b2eccdd01e2) | carton front panel (cropped) |
+| systane-balance.jpg | Systane Balance, Alcon (c7b1a03a-a5f2-409e-a34a-d6f166671de5) | carton front panel (cropped) |
+| refresh-optive-mega-3-pf.jpg | Refresh Optive Mega-3 PF, Allergan (326cb5d6-c784-404f-9a13-6d69262dda6e) | carton front panel (cropped) |
+| refresh-optive-advanced.jpg | Refresh Optive Advanced, Allergan (aaa943e4-7c38-4c5a-b7c0-5a656d8cafc0) | carton front panel (cropped) |
+| soothe-xp-pf.jpg | Soothe XP Preservative Free, Bausch & Lomb (b254d885-6d49-4c95-b6be-cfdad49c85e6) | carton front panel (cropped) |
+| blink-triple-care.jpg | Blink Triple Care, Bausch & Lomb (a2b34eb0-001b-4f42-a8cc-c2a0150fafcc) | carton front panel (cropped) |
+| refresh-optive-gel-drops.jpg | Refresh Optive Gel Drops, Allergan (80275190-d717-40ea-905b-5c8fbe986eac) | carton front panel (cropped) |
+| genteal-tears-gel-drops.jpg | GenTeal Tears Gel Drops, Alcon (84388a75-9d11-48ce-bf5a-88f0580d2d03) | carton front panel (cropped) |
+| refresh-celluvisc.jpg | Refresh Celluvisc, Allergan (b32ed9e8-d091-4f16-b416-5a62cdfee49a) | carton front panel (cropped) |
+| theratears-liquid-gel.jpg | TheraTears Liquid Gel Nighttime, Medtech Products (17a01236-130f-495b-9f8d-92b6a23b2dc5) | carton front panel (cropped) |
+| ivizia-gel.jpg | iVizia Lubricant Eye Gel, Théa Pharma (1f06ca1a-5270-9a82-e063-6294a90aed64) | carton front panel (cropped) |
 
 Supplied by Dr. Katz: besivance.png, ciloxan.webp, diclofenac.webp,
 iyuzeh.png, ilevro.png, omlonti.png, xelpros.jpg, miebo.png, vevye.png,

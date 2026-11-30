@@ -89,3 +89,12 @@ test('with contact lenses, a drop labeled for use with lenses comes first', () =
   const first = T.products(list, T.pick(a).picks[0], a)[0];
   assert.strictEqual(first.lenses, 'ok');
 });
+
+test('the answers survive the round trip through the printable list\'s address', () => {
+  const all = { often: 'high', contacts: true, sensitive: true, lasting: true, night: true, oil: true };
+  assert.deepStrictEqual(T.fromHash(T.toHash(all)), all);
+  assert.strictEqual(T.toHash({ often: 'low' }), '');
+  assert.deepStrictEqual(T.fromHash('#often=high&oil=1'), { often: 'high', contacts: false, sensitive: false, lasting: false, night: false, oil: true });
+  // junk in the address falls back to the defaults
+  assert.deepStrictEqual(T.fromHash('often=nope&x=1&__proto__=1'), T.fromHash(''));
+});
