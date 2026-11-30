@@ -3,7 +3,7 @@
  * the address after the "#", which the browser does not send anywhere; the
  * advice and products come from the same rules and product list
  * (tearpicker-rules.js, static/data/artificial-tears.json). Prints as large
- * print, with a blank line for the doctor's own note.
+ * print on one Letter page.
  */
 (function () {
   'use strict';
@@ -42,12 +42,13 @@
     var o = '';
     res.picks.forEach(function (p, i) {
       var k = R.KINDS[p.kind], ex = R.products(list, p, answers).slice(0, SHOWN);
-      o += '<section class="jk-tearlist__pick"><p class="jk-tearlist__when">' + (i + 1) + '. ' + esc(p.when) + '</p><h2>' + esc(k.name) + '</h2><p>' + esc(k.how) + ' ' + esc(p.why) + '</p><p class="jk-tearlist__look">' + esc(LOOK[p.kind]) + '</p>';
+      // the standard bottle's reason already says "up to four times a day"
+      var how = p.kind === 'preserved' ? '' : k.how + ' ';
+      o += '<section class="jk-tearlist__pick"><p class="jk-tearlist__when">' + (i + 1) + '. ' + esc(p.when) + '</p><h2>' + esc(k.name) + '</h2><p>' + esc(how) + esc(p.why) + '</p><p class="jk-tearlist__look">' + esc(LOOK[p.kind]) + '</p>';
       if (ex.length) o += '<p class="jk-tearlist__eg">Examples:</p><ul class="jk-tearlist__prods">' + ex.map(product).join('') + '</ul>';
       o += '</section>';
     });
     o += '<section class="jk-tearlist__notes"><h2>Good to know</h2><ul>' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section>';
-    o += '<div class="jk-tearlist__doc"><p class="jk-tearlist__write">Notes from your doctor:</p><div class="jk-tearlist__lines"><i></i><i></i></div></div>';
     out.innerHTML = o;
   }
   render([]);
