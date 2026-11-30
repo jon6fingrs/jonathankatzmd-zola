@@ -13,10 +13,16 @@
   if (!sheet || !out || !R) return;
   var DATA = new URL(sheet.getAttribute('data-products'), window.location.href).href;
   var PHOTOS = new URL('../images/drops/', DATA).href;
-  var SHOWN = 4;
   var PACK = { bottle: 'bottle', vials: 'single-use vials', tube: 'tube' };
   var answers = R.fromHash(window.location.hash);
   var res = R.pick(answers);
+  // How much is on the sheet decides its print layout (custom.css): one kind
+  // with few notes gets six examples in large type; one or two kinds with
+  // room to spare get bigger photos and wider margins; anything more uses the
+  // compact layout that fits three kinds on one page.
+  var n = res.picks.length, notes = res.notes.length;
+  var size = n === 1 && notes <= 3 ? 'one' : n <= 2 && notes <= 3 + (2 - n) * 2 ? 'roomy' : 'compact';
+  var SHOWN = size === 'one' ? 6 : 4;
   // the QR code (drawn by handout.js, which loads after this) reopens this
   // same page, answers included, on the patient's phone
   var qr = sheet.querySelector('[data-qr]');
@@ -50,6 +56,8 @@
     });
     o += '<section class="jk-tearlist__notes"><h2>Good to know</h2><ul>' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section>';
     out.innerHTML = o;
+    var box = sheet.closest('.jk-tearlist');
+    if (box) box.setAttribute('data-size', size);
   }
   render([]);
   fetch(DATA).then(function (r) { return r.json(); }).then(render).catch(function () {});
