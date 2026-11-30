@@ -1518,7 +1518,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 @media print {
   @page jk-tears-roomy { size: letter; margin: .5in; }
   .jk-tearlist[data-size="roomy"], .jk-tearlist[data-size="one"] { page: jk-tears-roomy; }
-  .jk-tearlist__pick, .jk-tearlist__notes { page-break-inside: avoid; }
+  .jk-tearlist__pick, .jk-tearlist__notes, .jk-tearlist__end { page-break-inside: avoid; break-inside: avoid; }
   .jk-tearlist[data-size="roomy"] .jk-handout__head, .jk-tearlist[data-size="one"] .jk-handout__head { margin-bottom: .2in; }
   .jk-tearlist[data-size="roomy"] .jk-tearlist__pick { margin-bottom: .14in; }
   .jk-tearlist[data-size="one"] .jk-tearlist__pick { margin-bottom: .2in; }

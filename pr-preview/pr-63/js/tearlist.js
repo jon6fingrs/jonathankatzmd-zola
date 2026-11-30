@@ -15,6 +15,7 @@
   var PHOTOS = new URL('../images/drops/', DATA).href;
   var PACK = { bottle: 'bottle', vials: 'single-use vials', tube: 'tube' };
   var answers = R.fromHash(window.location.hash);
+  var foot = sheet.querySelector('.jk-handout__foot');
   var res = R.pick(answers);
   // How much is on the sheet decides its print layout (custom.css): one kind
   // with few notes gets six examples in large type; one or two kinds with
@@ -54,8 +55,11 @@
       if (ex.length) o += '<p class="jk-tearlist__eg">Examples:</p><ul class="jk-tearlist__prods">' + ex.map(product).join('') + '</ul>';
       o += '</section>';
     });
-    o += '<section class="jk-tearlist__notes"><h2>Good to know</h2><ul>' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section>';
+    o += '<div class="jk-tearlist__end"><section class="jk-tearlist__notes"><h2>Good to know</h2><ul>' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section></div>';
     out.innerHTML = o;
+    // the footer goes with the notes, so a printout that spills onto a second
+    // page never leaves it there on its own
+    if (foot) out.querySelector('.jk-tearlist__end').appendChild(foot);
     var box = sheet.closest('.jk-tearlist');
     if (box) box.setAttribute('data-size', size);
   }
