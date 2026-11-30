@@ -1504,28 +1504,33 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
   .jk-tearlist .jk-handout__foot span:last-child { flex: none; }
 }
 /* The layout follows how much is on the sheet (data-size, set by
-   tearlist.js). Every sheet is stretched to the page, so the footer sits at
-   the bottom and the space left over is shared out between the sections.
-   "compact" (above) fits three kinds; "roomy" (two kinds, few notes) gets
-   wider margins and four examples with bigger photos; "one" (one kind) gets
-   six examples in larger type. min-height stays under the printable height
-   even with the site's usual .45in margins (a browser without named pages),
-   so it never adds a blank second page. */
+   tearlist.js). "compact" (above) fits three kinds on one page in Chrome and
+   Firefox. "roomy" (one or two kinds, few notes) keeps its three examples in
+   a row but gets wider margins, bigger photos and more space between
+   sections; "one" (one kind, few notes) gets six examples in larger type. The space is fixed gaps, not the
+   sheet stretched to the page: iPhone browsers ignore @page margins and scale
+   the printout up about 17%, so a page-height sheet came out as two pages
+   there, and WebKit does not keep flex items whole across a page break.
+   An iPhone lays the sheet out about 6.8in wide and fits about 9.1in of it on
+   a page; roomy and one stay under 8.85in at that width (all 64 answer
+   combinations checked), so they print on one page there too. compact may
+   spill there, a whole section at a time. */
 @media print {
   @page jk-tears-roomy { size: letter; margin: .5in; }
   .jk-tearlist[data-size="roomy"], .jk-tearlist[data-size="one"] { page: jk-tears-roomy; }
-  .jk-tearlist .jk-handout__sheet { display: flex; flex-direction: column; min-height: 10in; }
-  .jk-tearlist[data-size="roomy"] .jk-handout__sheet, .jk-tearlist[data-size="one"] .jk-handout__sheet { min-height: 9.85in; }
-  .jk-tearlist #jk-tearlist-out { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-  .jk-tearlist[data-size="roomy"] #jk-tearlist-out, .jk-tearlist[data-size="one"] #jk-tearlist-out { justify-content: space-evenly; }
-  .jk-tearlist[data-size="roomy"] .jk-handout__head, .jk-tearlist[data-size="one"] .jk-handout__head,
-  .jk-tearlist[data-size="roomy"] .jk-tearlist__pick, .jk-tearlist[data-size="one"] .jk-tearlist__pick { margin-bottom: 0; }
-  .jk-tearlist[data-size="roomy"] .jk-tearlist__prods, .jk-tearlist[data-size="one"] .jk-tearlist__prods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1in .3in; margin-top: .08in; }
-  .jk-tearlist[data-size="roomy"] .jk-tearlist__prods li, .jk-tearlist[data-size="one"] .jk-tearlist__prods li { display: flex; }
-  .jk-tearlist[data-size="roomy"] .jk-tearlist__prods img, .jk-tearlist[data-size="roomy"] .jk-tearlist__ph { height: .8in; width: .8in; }
-  .jk-tearlist[data-size="one"] .jk-tearlist__prods img, .jk-tearlist[data-size="one"] .jk-tearlist__ph { height: 1in; width: 1in; }
-  .jk-tearlist[data-size="one"] .jk-tearlist__pick h2, .jk-tearlist[data-size="one"] .jk-tearlist__notes h2 { font-size: 18pt; }
-  .jk-tearlist[data-size="one"] .jk-tearlist__pick p, .jk-tearlist[data-size="one"] .jk-tearlist__notes li, .jk-tearlist[data-size="one"] .jk-tearlist__prods li { font-size: 14pt; }
+  .jk-tearlist__pick, .jk-tearlist__notes { page-break-inside: avoid; }
+  .jk-tearlist[data-size="roomy"] .jk-handout__head, .jk-tearlist[data-size="one"] .jk-handout__head { margin-bottom: .2in; }
+  .jk-tearlist[data-size="roomy"] .jk-tearlist__pick { margin-bottom: .14in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__pick { margin-bottom: .2in; }
+  .jk-tearlist[data-size="roomy"] .jk-handout__foot, .jk-tearlist[data-size="one"] .jk-handout__foot { margin-top: .2in; }
+  .jk-tearlist[data-size="roomy"] .jk-tearlist__prods { margin-top: .08in; }
+  .jk-tearlist[data-size="roomy"] .jk-tearlist__prods img, .jk-tearlist[data-size="roomy"] .jk-tearlist__ph { height: .55in; width: .55in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__prods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1in .3in; margin-top: .08in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__prods li { display: flex; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__prods img, .jk-tearlist[data-size="one"] .jk-tearlist__ph { height: .7in; width: .7in; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__pick h2, .jk-tearlist[data-size="one"] .jk-tearlist__notes h2 { font-size: 17pt; }
+  .jk-tearlist[data-size="one"] .jk-tearlist__pick p, .jk-tearlist[data-size="one"] .jk-tearlist__notes li, .jk-tearlist[data-size="one"] .jk-tearlist__prods li { font-size: 13pt; }
   .jk-tearlist[data-size="one"] .jk-tearlist__when { font-size: 11pt; }
+}
 }
 }
