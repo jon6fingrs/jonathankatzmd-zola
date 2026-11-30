@@ -7,5 +7,5 @@ updated = 2026-11-30
 
 [extra]
 noindex = true
-article = "learn/choosing-artificial-tears.md"
+picker = "learn/choosing-artificial-tears.md"
 +++

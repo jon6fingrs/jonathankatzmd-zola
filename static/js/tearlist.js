@@ -17,6 +17,10 @@
   var PACK = { bottle: 'bottle', vials: 'single-use vials', tube: 'tube' };
   var answers = R.fromHash(window.location.hash);
   var res = R.pick(answers);
+  // the QR code (drawn by handout.js, which loads after this) reopens this
+  // same list, answers included, on the patient's phone
+  var qr = sheet.querySelector('[data-qr]');
+  if (qr) qr.setAttribute('data-qr', window.location.href);
 
   document.getElementById('jk-tearlist-date').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -31,6 +35,7 @@
   };
   function product(x) {
     var bits = [PACK[x.pack] || x.pack, x.pf ? 'preservative-free' : 'with preservative'];
+    if (answers.contacts && x.lenses === 'ok') bits.push('OK with lenses in');
     return '<li>' + (x.photo ? '<img src="' + PHOTOS + encodeURIComponent(x.photo) + '" alt="">' : '<i class="jk-tearlist__ph"></i>') + '<span><strong>' + esc(x.name) + '</strong><br>' + esc(bits.join(', ')) + '</span></li>';
   }
   function render(list) {
@@ -42,7 +47,7 @@
       o += '</section>';
     });
     o += '<section class="jk-tearlist__notes"><h2>Good to know</h2><ul>' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section>';
-    o += '<p class="jk-tearlist__write">Notes from your doctor:</p><div class="jk-tearlist__lines"></div>';
+    o += '<div class="jk-tearlist__doc"><p class="jk-tearlist__write">Notes from your doctor:</p><div class="jk-tearlist__lines"></div></div>';
     out.innerHTML = o;
   }
   render([]);

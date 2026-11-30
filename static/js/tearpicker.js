@@ -67,7 +67,7 @@
       o += '</div>';
     });
     o += '</div><ul class="jk-tears__notes">' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
-    if (PRINT) o += '<p class="jk-tears__print"><a class="btn btn-primary" href="' + esc(PRINT + '#' + R.toHash(answers)) + '" target="_blank" rel="noopener">Print this as a shopping list</a></p>';
+    if (PRINT) o += '<p class="jk-handoutlink jk-tears__print"><a href="' + esc(PRINT + '#' + R.toHash(answers)) + '" target="_blank" rel="noopener">Print this as a shopping list</a></p>';
     out.innerHTML = o;
   }
   root.addEventListener('click', function (e) {
