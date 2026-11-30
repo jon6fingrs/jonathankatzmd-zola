@@ -47,7 +47,7 @@
       o += '</section>';
     });
     o += '<section class="jk-tearlist__notes"><h2>Good to know</h2><ul>' + res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section>';
-    o += '<div class="jk-tearlist__doc"><p class="jk-tearlist__write">Notes from your doctor:</p><div class="jk-tearlist__lines"></div></div>';
+    o += '<div class="jk-tearlist__doc"><p class="jk-tearlist__write">Notes from your doctor:</p><div class="jk-tearlist__lines"><i></i><i></i></div></div>';
     out.innerHTML = o;
   }
   render([]);
