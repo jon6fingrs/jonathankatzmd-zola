@@ -26,6 +26,11 @@
 
   var SPACING_MIN = 5;     // minutes between different drops in the same eye
   var day = Plan.DAY_DEFAULT;   // { wake, bed } in minutes; set on the schedule
+  // Doses the patient moved on the schedule: line id -> minutes from the
+  // suggested time. Cleared when the drops, wake-up or bedtime change,
+  // since the suggested times they were moved from change too.
+  var shifts = {};
+  var shiftsFor = null;         // the drop list ("r" in the URL) they belong to
 
   // ---------- data ----------
   // Pills (Tablet/Capsule in the data's colour field) are taken by mouth:
@@ -152,6 +157,7 @@
     form.hidden = false;
     hideError();
     day = Plan.DAY_DEFAULT;
+    shifts = {}; shiftsFor = null;
     JK.print.title(null);
     JK.url.clear();
   }
@@ -197,6 +203,7 @@
   // ---------- url state ----------
   // r = one entry per row, fields separated by "|", rows by ";"
   // w, b = wake-up and bedtime ("0700"), left out when they are the default
+  // t = moved doses, "line id.minutes" joined by "," ("0.3.-30,1.0.15")
   var EYE_CODE = { 'Right Eye': 'R', 'Left Eye': 'L', 'Both Eyes': 'B', 'By mouth': 'M' };
   var EYE_NAME = { R: 'Right Eye', L: 'Left Eye', B: 'Both Eyes', M: 'By mouth' };
   function toParams(entries) {
@@ -204,7 +211,18 @@
       return [e.generic, e.brand, e.times, EYE_CODE[e.eye] || 'B', e.stop].join('|');
     }).join(';') };
     if (!Plan.isDefaultDay(day)) { p.w = Plan.dayParam(day.wake); p.b = Plan.dayParam(day.bed); }
+    var t = Object.keys(shifts).filter(function (id) { return shifts[id]; }).sort()
+      .map(function (id) { return id + '.' + shifts[id]; });
+    if (t.length) p.t = t.join(',');
     return p;
+  }
+  function parseShifts(s) {
+    var o = {}, C = Plan.CHECK;
+    (s || '').split(',').forEach(function (x) {
+      var m = /^(\d+\.\d+)\.(-?\d+)$/.exec(x);
+      if (m && +m[2] % C.TIME_STEP === 0 && Math.abs(+m[2]) <= C.TIME_RANGE) o[m[1]] = +m[2];
+    });
+    return o;
   }
   function fromParams(p) {
     if (!p.r) return [];
@@ -274,6 +292,91 @@
     });
   }
 
+  // ---------- moved doses ----------
+  // Each line of a routine gets an id, "period.line": the period counted
+  // from the last one (a link opened days later has lost the periods that
+  // finished, from the front) and the line's place in the suggested
+  // routine. Applies `shifts`, checks the result (Plan.doseWarnings), and
+  // regroups the lines by their new times: a line moved well away from its
+  // slot starts a slot of its own.
+  function applyShifts(r) {
+    var lines = [];
+    r.slots.forEach(function (slot) { slot.drops.forEach(function (d) { lines.push(d); }); });
+    lines.forEach(function (d, i) {
+      d.id = r.id + '.' + i;
+      d.base = d.time;
+      d.shift = shifts[d.id] || 0;
+      if (d.shift) d.time = JK.shiftTime(d.base, d.shift);
+    });
+    r.warnings = Plan.doseWarnings(lines.map(function (d) {
+      var oral = isOral(d.entry);
+      return {
+        id: d.id, time: d.time, base: d.base, name: d.entry.generic,
+        drug: d.entry.generic + '|' + d.entry.brand + (d.first ? '|' + JK.date.toISO(d.first) : ''),
+        sides: oral ? ['M'] : d.segs.map(function (s) { return s.side; }),
+        bedtime: d.entry.times === 'qpm' && Plan.onceDaily(d.entry, oral) === 'qpm'
+      };
+    }), day);
+    var order = lines.slice().sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+    var slots = [], last = null;
+    order.forEach(function (d) {
+      var t = toMin(d.time);
+      if (last === null || t - last > SLOT_GAP_MIN) slots.push({ time: d.time, drops: [] });
+      slots[slots.length - 1].drops.push(d);
+      last = t;
+    });
+    r.slots = slots;
+  }
+  var SLOT_GAP_MIN = 15;   // lines further apart than this are separate slots
+  function toMin(hhmm) { var p = hhmm.split(':'); return (+p[0]) * 60 + (+p[1]); }
+  // the menu for one line's time; on paper just the time
+  function timeCellHTML(d, r) {
+    var C = Plan.CHECK, base = toMin(d.base), opts = '';
+    for (var m = -C.TIME_RANGE; m <= C.TIME_RANGE; m += C.TIME_STEP) {
+      if (base + m < 0 || base + m > 47 * 60 + 59) continue;
+      opts += '<option value="' + m + '"' + (m === d.shift ? ' selected' : '') + '>'
+        + esc(JK.fmtTime(JK.shiftTime(d.base, m))) + (m ? '' : ' (suggested)') + '</option>';
+    }
+    var warns = r.warnings[d.id] || [], wid = 'jk-warn-' + d.id.replace('.', '-');
+    return '<span class="routine-time-print">' + esc(JK.fmtTime(d.time)) + '</span>'
+      + '<select class="jk-in routine-time' + (d.shift ? ' is-moved' : '') + '" data-id="' + d.id + '"'
+      + ' aria-label="' + esc('Time for ' + d.entry.generic + (isOral(d.entry) ? '' : ', ' + d.eye)) + '"'
+      + (warns.length ? ' aria-describedby="' + wid + '"' : '') + '>' + opts + '</select>';
+  }
+  // a line's warnings, as a row under it (on screen only)
+  function warnRowHTML(d, r) {
+    var warns = r.warnings[d.id];
+    if (!warns) return '';
+    return '<tr class="routine-warnrow"><td colspan="3"><span class="routine-warn" id="jk-warn-' + d.id.replace('.', '-') + '">'
+      + '<strong>Check this time:</strong> ' + warns.map(esc).join(' ') + '</span></td></tr>';
+  }
+  // Re-draws the schedule for a moved dose. As with wake-up and bedtime,
+  // a touch screen lets go of the menu first; otherwise focus goes back to
+  // the same line's menu, wherever it now sits.
+  function wireTimes(entries) {
+    out.querySelectorAll('select.routine-time').forEach(function (sel) {
+      var touch = false;
+      sel.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse'; });
+      sel.addEventListener('keydown', function () { touch = false; });
+      sel.addEventListener('change', function () {
+        var id = sel.getAttribute('data-id');
+        if (touch) sel.blur();
+        shifts[id] = +sel.value;
+        if (!shifts[id]) delete shifts[id];
+        render(entries, true);
+        var again = out.querySelector('select.routine-time[data-id="' + id + '"]');
+        if (again && !touch) again.focus();
+      });
+    });
+    var reset = document.getElementById('jk-times-reset');
+    if (reset) reset.addEventListener('click', function () {
+      shifts = {};
+      render(entries, true);
+      var first = out.querySelector('select.routine-time');
+      if (first) first.focus();
+    });
+  }
+
   function dropLabel(e) {
     return e.generic + (e.brand ? ' (' + e.brand + ')' : '');
   }
@@ -323,7 +426,7 @@
     return h;
   }
   function dayHTML() {
-    return '<div class="jk-daytimes"><p class="jk-daytimes__text">The times below fit a day from waking up to bedtime. Change them to match your day before adding reminders to your calendar.</p>'
+    return '<div class="jk-daytimes"><p class="jk-daytimes__text">The times below fit a day from waking up to bedtime. Change them to match your day before adding reminders to your calendar. Then, if you need to, move any single dose with the menu next to it (changing wake-up or bedtime puts those back to the suggested times).</p>'
       + '<div class="jk-daytimes__fields">'
       + '<label class="jk-daytimes__f"><span>Wake up</span><select id="jk-day-wake" class="jk-in">' + dayOptions(0, 1410, day.wake) + '</select></label>'
       + '<label class="jk-daytimes__f"><span>Bedtime</span><select id="jk-day-bed" class="jk-in">' + dayOptions(day.wake + Plan.AWAKE_MIN, day.wake + Plan.AWAKE_MAX, day.bed) + '</select></label>'
@@ -338,6 +441,7 @@
         if (touch) sel.blur();
         // a new wake-up keeps the bedtime's clock time if it still fits
         day = Plan.makeDay(+document.getElementById('jk-day-wake').value, +document.getElementById('jk-day-bed').value % 1440);
+        shifts = {};
         render(entries, true);
       });
     });
@@ -346,6 +450,9 @@
   // `again`: redrawn for a new wake-up/bedtime; keep the scroll position
   // and print orientation
   function render(entries, again) {
+    // moved doses belong to one drop list; a changed list starts afresh
+    var key = toParams(entries).r;
+    if (key !== shiftsFor) { shifts = {}; shiftsFor = key; }
     var today = JK.date.today();
     var p = Plan.plan(entries, today);
     var periods = Plan.periods(p.segs, today);
@@ -380,8 +487,17 @@
     // 2. daily routine: when to use each drop, every day. Drops sharing a
     // time slot and an eye are already staggered five minutes apart. A taper gets one
     // routine per step, headed with its dates.
-    var routines = periods.map(function (per) { return { period: per, slots: buildRoutine(per.segs, per.start) }; });
-    var note = 'Suggested times. Wait at least five minutes between different drops in the same eye.' + (anyPill ? ' Pills can be taken with your drops; follow the pharmacy label about food.' : '');
+    var routines = periods.map(function (per, i) {
+      var r = { period: per, id: periods.length - 1 - i, slots: buildRoutine(per.segs, per.start) };
+      applyShifts(r);
+      return r;
+    });
+    var moved = Object.keys(shifts).length > 0;
+    var note = (moved ? '' : 'Suggested times. ') + 'Wait at least five minutes between different drops in the same eye.' + (anyPill ? ' Pills can be taken with your drops; follow the pharmacy label about food.' : '');
+    if (moved) {
+      h += '<p class="jk-times-moved">Some times have been moved from the suggested ones.'
+        + ' <button type="button" class="btn btn-sm btn-outline-secondary" id="jk-times-reset">Reset to suggested times</button></p>';
+    }
     if (!routines.length) {
       h += '<div class="routine"><h2>Daily routine</h2><p class="routine-note">Every medication on this schedule has finished.</p></div>';
     }
@@ -410,10 +526,10 @@
         h += '<tbody class="routine-slot">';
         slot.drops.forEach(function (d, i) {
           h += '<tr' + (i === 0 ? ' class="slot-start"' : '') + '>'
-            + '<th scope="row" class="day-cell">' + esc(JK.fmtTime(d.time)) + '</th>'
+            + '<th scope="row" class="day-cell routine-timecell">' + timeCellHTML(d, r) + '</th>'
             + '<td data-label="' + medHead + '" class="routine-drop">' + dropHTML(d.entry, d.first) + '</td>'
             + '<td data-label="Which eye" class="routine-eye">' + esc(d.eye) + '</td>'
-            + '</tr>';
+            + '</tr>' + warnRowHTML(d, r);
         });
         h += '</tbody>';
       });
@@ -450,6 +566,7 @@
     JK.print.title(title);
     if (!again) JK.print.setLandscape(false);
     JK.print.wireLandscape(out);
+    wireTimes(entries);
 
     var url = JK.url.write(toParams(entries));
     JK.ios.safariNote(out.querySelector('.jk-ics-note'), url);
@@ -559,6 +676,8 @@
       var params = JK.url.read();
       day = Plan.parseDay(params.w, params.b);
       var entries = fromParams(params);
+      shifts = parseShifts(params.t);
+      shiftsFor = entries.length ? toParams(entries).r : null;
       if (entries.length) { fillRows(entries); render(entries); }
       else reset();
     })

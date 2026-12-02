@@ -280,6 +280,22 @@ time, and the calendar repeats it every 2 days (`INTERVAL=2`). The rules live in
 `static/js/dropform-plan.js` (no DOM) and are pinned by
 `tests/dropform-plan.test.js`, which also covers the calendar export.
 
+### Schedule builder: moving one dose
+
+Each line of the daily routine has a time menu: up to an hour either way
+from the suggested time, in 5-minute steps. The calendar file and printout
+use the moved time; on paper the menu prints as the plain time. Moved
+doses go in the link as `t=` ("period.line.minutes"; the period counts
+from the last one, so a link opened after a taper step has finished still
+lines up). Changing wake-up, bedtime or the drop list clears them, since
+the suggested times they were moved from change too; "Reset to suggested
+times" clears them by hand. `Plan.doseWarnings` flags, on screen only and
+only for lines that were moved: different drops in the same eye under 5
+minutes apart, a gap between doses of one drop under half or over 1.5x the
+suggested gap, a dose before waking or after bedtime, and a bedtime drop
+(evening glaucoma drops) more than 90 minutes before bed. The limits are
+`Plan.CHECK` in `dropform-plan.js`; the tests pin them.
+
 On an iPhone, only Safari adds a multi-event calendar file with "Add All";
 other browsers (Chrome, DuckDuckGo, Firefox, in-app browsers) show a
 one-event preview. A page can't reliably detect those browsers (DuckDuckGo
