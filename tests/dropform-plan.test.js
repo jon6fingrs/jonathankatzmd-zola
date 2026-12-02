@@ -346,3 +346,59 @@ test('five-minute spacing is only between drops in the same eye', () => {
   // a later drop fills an earlier gap in the other eye
   assert.deepEqual(P.staggerSteps([['R'], ['R'], ['L']]), [0, 1, 0]);
 });
+
+// moving one dose (doseWarnings)
+const DAYW = { wake: 8 * 60, bed: 22 * 60 };
+const ln = (id, time, base, drug, sides, bedtime = false) => ({ id, time, base, drug, name: drug, sides, bedtime });
+
+test('an untouched routine has no warnings, even with odd suggested times', () => {
+  // q1h staggered past bedtime is how the builder suggests it; not flagged
+  assert.deepEqual(P.doseWarnings([ln('0.0', '22:00', '22:00', 'A', ['R']), ln('0.1', '22:05', '22:05', 'B', ['R'])], DAYW), {});
+});
+
+test('different drops in the same eye under five minutes apart are flagged', () => {
+  const w = P.doseWarnings([ln('0.0', '09:00', '09:00', 'A', ['R']), ln('0.1', '09:00', '09:05', 'B', ['R', 'L'])], DAYW);
+  assert.deepEqual(Object.keys(w).sort(), ['0.0', '0.1']);
+  assert.match(w['0.1'][0], /Less than 5 minutes from A/);
+  // exactly five minutes is fine
+  assert.deepEqual(P.doseWarnings([ln('0.0', '09:00', '09:00', 'A', ['R']), ln('0.1', '09:05', '09:10', 'B', ['R'])], DAYW), {});
+  // different eyes, or a pill, can go together
+  assert.deepEqual(P.doseWarnings([ln('0.0', '09:00', '09:00', 'A', ['R']), ln('0.1', '09:00', '09:05', 'B', ['L'])], DAYW), {});
+  assert.deepEqual(P.doseWarnings([ln('0.0', '09:00', '09:00', 'A', ['R']), ln('0.1', '09:00', '09:05', 'P', ['M'])], DAYW), {});
+});
+
+test('uneven spacing between doses of one drop is flagged on the moved dose', () => {
+  // 8x a day, suggested about every 1 hr 50 min
+  const base = ['08:00', '09:45', '11:45', '13:30', '15:30', '17:15', '19:15', '21:00'];
+  const lines = base.map((t, i) => ln('0.' + i, t, t, 'A', ['R']));
+  // moved an hour earlier: exactly half the 2 hr gap before it is still fine,
+  // but the 2 hr 45 min gap after it is over 1.5x the usual 1 hr 45 min
+  lines[2] = ln('0.2', '10:45', '11:45', 'A', ['R']);
+  let w = P.doseWarnings(lines, DAYW);
+  assert.deepEqual(w, { '0.2': ['2 hr 45 min before the next dose of A; usually about 1 hr 45 min.'] });
+  // five minutes more and the gap before it is too short as well
+  lines[2] = ln('0.2', '10:40', '11:45', 'A', ['R']);
+  w = P.doseWarnings(lines, DAYW);
+  assert.deepEqual(w, { '0.2': ['55 min after the previous dose of A; usually about 2 hr.', '2 hr 50 min before the next dose of A; usually about 1 hr 45 min.'] });
+  // 4x a day can move an hour either way without a warning
+  const qid = ['08:00', '12:00', '16:00', '20:00'].map((t, i) => ln('1.' + i, t, t, 'B', ['L']));
+  qid[1] = ln('1.1', '13:00', '12:00', 'B', ['L']);
+  qid[2] = ln('1.2', '15:00', '16:00', 'B', ['L']);
+  assert.deepEqual(P.doseWarnings(qid, DAYW), {});
+});
+
+test('doses before waking, after bedtime, or a bedtime drop moved early are flagged', () => {
+  assert.match(P.doseWarnings([ln('0.0', '07:30', '08:00', 'A', ['R'])], DAYW)['0.0'][0], /Before your wake-up time \(8:00 AM\)/);
+  assert.match(P.doseWarnings([ln('0.0', '22:15', '21:45', 'A', ['R'])], DAYW)['0.0'][0], /After your bedtime \(10:00 PM\)/);
+  // latanoprost suggested at 9 PM (an hour before bed): 8:30 is fine, 8:25 is not
+  assert.deepEqual(P.doseWarnings([ln('0.0', '20:30', '21:00', 'L', ['R'], true)], DAYW), {});
+  assert.match(P.doseWarnings([ln('0.0', '20:25', '21:00', 'L', ['R'], true)], DAYW)['0.0'][0], /best at bedtime/);
+  // a night shift: bedtime past midnight
+  assert.deepEqual(P.doseWarnings([ln('0.0', '25:30', '26:00', 'A', ['R'])], { wake: 16 * 60, bed: 26 * 60 + 60 }), {});
+});
+
+test('fmtGap', () => {
+  assert.equal(P.fmtGap(110), '1 hr 50 min');
+  assert.equal(P.fmtGap(120), '2 hr');
+  assert.equal(P.fmtGap(5), '5 min');
+});

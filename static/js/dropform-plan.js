@@ -298,7 +298,90 @@
     });
   }
 
+  /*
+   * Moving one dose. On the schedule each line of the daily routine has a
+   * menu that moves it up to TIME_RANGE minutes either way from the
+   * suggested time, in TIME_STEP steps. doseWarnings then flags times that
+   * need a second look. The limits are clinical choices, kept here:
+   *   SPACING      different drops in the same eye closer than this
+   *   GAP_LOW/HIGH a gap between two doses of the same drop in the same
+   *                eye under GAP_LOW or over GAP_HIGH times the suggested gap
+   *   BEDTIME_MAX  a bedtime drop (glaucoma drops taken once in the
+   *                evening, see onceDaily) more than this before bedtime;
+   *                the suggested time is already an hour before
+   *   and any dose before waking up or after bedtime.
+   * Only lines the patient moved (or that a moved line now sits too close
+   * to) are flagged, so an untouched schedule never shows a warning.
+   */
+  var CHECK = { TIME_RANGE: 60, TIME_STEP: 5, SPACING: 5, GAP_LOW: 0.5, GAP_HIGH: 1.5, BEDTIME_MAX: 90 };
+  // 110 -> "1 hr 50 min"
+  function fmtGap(m) {
+    var h = Math.floor(m / 60), r = m % 60;
+    return (h ? h + ' hr' : '') + (h && r ? ' ' : '') + (r || !h ? r + ' min' : '');
+  }
+  // "26:30" -> "2:30 AM"
+  function clock(m) {
+    var h = Math.floor(m / 60) % 24, mm = pad(m % 60), ap = h >= 12 ? 'PM' : 'AM';
+    h %= 12;
+    return (h || 12) + ':' + mm + ' ' + ap;
+  }
+  /*
+   * lines: [{ id, time, base ("HH:MM", base = the suggested time), drug
+   *          (same key = the same medication on the same days), name,
+   *          sides (['R'], ['L'], ['R','L'] or ['M']), bedtime (bool) }]
+   * day:   { wake, bed } in minutes
+   * Returns { id: [message, ...] } for the lines that need a look.
+   */
+  function doseWarnings(lines, day) {
+    var out = {};
+    function warn(id, msg) {
+      var a = out[id] = out[id] || [];
+      if (a.indexOf(msg) < 0) a.push(msg);
+    }
+    var L = lines.map(function (l) {
+      return { l: l, t: toMin(l.time), b: toMin(l.base), moved: l.time !== l.base, oral: l.sides.indexOf('M') >= 0 };
+    });
+    L.forEach(function (x) {
+      if (!x.moved) return;
+      if (x.t < day.wake) warn(x.l.id, 'Before your wake-up time (' + clock(day.wake) + ').');
+      if (x.t > day.bed) warn(x.l.id, 'After your bedtime (' + clock(day.bed) + ').');
+      else if (x.l.bedtime && x.t < day.bed - CHECK.BEDTIME_MAX) warn(x.l.id, 'This drop works best at bedtime; this is more than ' + fmtGap(CHECK.BEDTIME_MAX) + ' before bed.');
+    });
+    // different drops in the same eye too close together
+    L.forEach(function (x, i) {
+      if (x.oral) return;
+      L.slice(i + 1).forEach(function (y) {
+        // two doses of the same drop are the spacing check's below
+        if (y.oral || x.l.drug === y.l.drug || !(x.moved || y.moved) || Math.abs(x.t - y.t) >= CHECK.SPACING) return;
+        if (!x.l.sides.some(function (s) { return y.l.sides.indexOf(s) >= 0; })) return;
+        var msg = function (o) { return 'Less than ' + CHECK.SPACING + ' minutes from ' + o.l.name + ' in the same eye.'; };
+        warn(x.l.id, msg(y));
+        warn(y.l.id, msg(x));
+      });
+    });
+    // uneven spacing between doses of one drop in one eye (or of one pill)
+    var groups = {};
+    L.forEach(function (x) {
+      x.l.sides.forEach(function (s) { (groups[x.l.drug + '|' + s] = groups[x.l.drug + '|' + s] || []).push(x); });
+    });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k].slice().sort(function (a, b) { return a.b - b.b; });
+      for (var i = 1; i < g.length; i++) {
+        var a = g[i - 1], b = g[i];
+        if (!a.moved && !b.moved) continue;
+        var want = b.b - a.b, got = b.t - a.t;
+        if (got >= want * CHECK.GAP_LOW && got <= want * CHECK.GAP_HIGH) continue;
+        var usual = '; usually about ' + fmtGap(want) + '.';
+        var gap = got <= 0 ? 'At or before the previous dose of ' + b.l.name : fmtGap(got) + ' after the previous dose of ' + b.l.name;
+        if (b.moved) warn(b.l.id, gap + usual);
+        else warn(a.l.id, (got <= 0 ? 'At or after the next dose of ' + a.l.name : fmtGap(got) + ' before the next dose of ' + a.l.name) + usual);
+      }
+    });
+    return out;
+  }
+
   return {
+    CHECK: CHECK, doseWarnings: doseWarnings, fmtGap: fmtGap,
     staggerSteps: staggerSteps,
     onceDaily: onceDaily, onceADay: onceADay, defaultTimes: defaultTimes,
     parseFreq: parseFreq, dosesPerDay: dosesPerDay, dosesOnDoseDay: dosesOnDoseDay, freqLabel: freqLabel,
