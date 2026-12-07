@@ -63,7 +63,7 @@ jobs:
           name: public
           path: public/
           include-hidden-files: true
-          retention-days: 7
+          retention-days: 1
 
   deploy:
     name: Deploy to Cloudflare Pages
